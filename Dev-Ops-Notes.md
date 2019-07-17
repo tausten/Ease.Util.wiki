@@ -1,0 +1,25 @@
+# CI/CD Platform
+
+We're currently using Azure DevOps's pipelines for CI/CD. The build pipelines are at [Pipelines -> Builds](https://dev.azure.com/easeoss/Ease.Util/_build?definitionId=2) and the release pipelines are at [Pipelines -> Releases](https://dev.azure.com/easeoss/Ease.Util/_release?view=mine&definitionId=1).
+
+## Continuous Integration
+
+As currently confgiured, the build pipeline is not quite continuous integration in that it is not triggered on commits. Instead, it is triggered on pull requests to the develop and master branches. This is the reduce the load on the agents which are being given kindly for free.
+
+## Deployment to NuGet.org
+
+The [Nuget publish](https://dev.azure.com/easeoss/Ease.Util/_release?view=mine&definitionId=1) release pipeline can be used to publish to two stages. The first is the `Nuget Alpha` stage which will deploy to [NuGet.org's integration test site](https://int.nugettest.org/). The second stage is `Nuget Prod`, is manual-trigger only, and deploys to live nuget.org. The intent is to establish PR merge to develop / master-based triggers to automatically release to `Nuget Alpha`, and then when we're happy with something that's gone to alpha, go ahead and manually push that release to prod.
+
+## HOWTO: Get all the pieces up and running (the story so far)
+
+This section provides a detailed list of the steps taken to get the end-to-end going, so that it can serve as a quick reference for future projects.
+
+### Accounts needed
+1. [Microsoft ID](https://login.live.com) - the other accounts may want you to SSO with this (in particular, Azure DevOps)
+1. [GitHub](https://github.com) - create a free account here or if you want to just use Azure DevOps's source repos, then skip this
+1. [Azure DevOps](https://dev.azure.com) - if using GitHub, then choose `Start free with GitHub` and choose free plan options (unless you want to be paying)
+1. [nuget.org)(https://www.nuget.org/users/account/LogOn)
+
+Get those all signed-up / established, then you can proceed with next steps.
+
+### TBD
