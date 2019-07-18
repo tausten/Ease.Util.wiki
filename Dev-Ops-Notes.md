@@ -25,4 +25,9 @@ Get those all signed-up / established, then you can proceed with next steps.
 ### Get your GitHub repo set up
 1. Create the new repository
   * for this example, we'll use `Tt1.Hello`
-1. For this example, we'll create a `Tt1.Hello.sln` with a class library `Tt1.Hello.csproj` and test project `Tt1.Hello.Tests.csproj`
+1. [optional] if you're doing this with a fresh set of test accounts, but want to use your main github user / environment to "contribute" to the new repo, then invite your other git user(s) to the repo
+1. Create your initial mainline branches and set desired protections
+1. For this example, we'll create a `Tt1.Hello.sln` with a class library `Tt1.Hello.csproj` and test project `Tt1.Hello.Tests.csproj` with a couple simple tests
+
+### Initial setup of CI (for Pull Requests)
+1. 
