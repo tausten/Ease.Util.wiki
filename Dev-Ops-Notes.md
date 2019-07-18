@@ -17,9 +17,12 @@ This section provides a detailed list of the steps taken to get the end-to-end g
 ### Accounts needed
 1. [Microsoft ID](https://login.live.com) - the other accounts may want you to SSO with this (in particular, Azure DevOps)
 1. [GitHub](https://github.com) - create a free account here or if you want to just use Azure DevOps's source repos, then skip this
-1. [Azure DevOps](https://dev.azure.com) - if using GitHub, then choose `Start free with GitHub` and choose free plan options (unless you want to be paying)
-1. [nuget.org)(https://www.nuget.org/users/account/LogOn)
+1. [Azure DevOps](https://dev.azure.com) - if using GitHub, then choose `Start free with GitHub` and choose free plan options (unless you want to be paying)...   also, be sure to choose a reasonable "project name" or be ready to rename it ASAP and deal with weirdness until eventual consistency dust settles..  ideally, it should match what you'll use for your repo and nuget package to keep things consistent
+1. [nuget.org](https://www.nuget.org/users/account/LogOn) - you'll need to sign in with your Microsoft account (from above)
 
 Get those all signed-up / established, then you can proceed with next steps.
 
-### TBD
+### Get your GitHub repo set up
+1. Create the new repository
+  * for this example, we'll use `Tt1.Hello`
+1. For this example, we'll create a `Tt1.Hello.sln` with a class library `Tt1.Hello.csproj` and test project `Tt1.Hello.Tests.csproj`
