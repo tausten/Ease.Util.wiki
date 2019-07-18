@@ -39,4 +39,11 @@ Get those all signed-up / established, then you can proceed with next steps.
 1. `Approve & Install` the GitHub app  ([optional] for `All repositories`, otherwise just do for this one)
 1. "Pick" your appropriate MS account if prompted
 1. Configure your pipeline:  `Starter pipeline`
+1. Leave the default contents of the `azure-pipelines.yml` file as-is and click `Save and run` (we'll be renaming it and then changing the contents later)
+1. Save and run dialog:
+    * `Commit message`: #1 BoilerPlate Azure DevOps pipeline file
+    * `Create a new branch for this commit ...`: #1-DevOps-PipelineYaml
+    * `Save and run`
+1. Monitor the new pipeline's execution in Azure DevOps
+1. Look at the PR on GitHub, review, merge and delete the extra branch
 1. 
