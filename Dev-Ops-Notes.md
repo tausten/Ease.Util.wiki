@@ -141,64 +141,64 @@ The goal of this phase is to get the artifact-generating builds for the main bra
     1. `rm .\azure-pipelines.yml`
     1. Edit the new `azure-pipelines-build-tagged.yml` file to look like this:
 
-        # Pipeline for building artifacts for tagged versions
-        # Tags that should match:
-        #   1.2.3
-        #   v4.5.6
-        #   v7.8.9-alpha1
-        #
-        # Tags that should not match:
-        #   1.2
-        #   HappyFunThing
-        #
-        trigger:
-          tags:
-            include:
-            - *.*.*
+            # Pipeline for building artifacts for tagged versions
+            # Tags that should match:
+            #   1.2.3
+            #   v4.5.6
+            #   v7.8.9-alpha1
+            #
+            # Tags that should not match:
+            #   1.2
+            #   HappyFunThing
+            #
+            trigger:
+              tags:
+                include:
+                - *.*.*
 
-        pool:
-          vmImage: 'windows-latest'
+            pool:
+              vmImage: 'windows-latest'
 
-        variables:
-          solution: '**/*.sln'
-          buildPlatform: 'Any CPU'
-          buildConfiguration: 'Release'
+            variables:
+              solution: '**/*.sln'
+              buildPlatform: 'Any CPU'
+              buildConfiguration: 'Release'
 
-        steps:
-        - task: NuGetToolInstaller@1
-          displayName: 'Use NuGet'
+            steps:
+            - task: NuGetToolInstaller@1
+              displayName: 'Use NuGet'
 
-        - task: NuGetCommand@2
-          displayName: 'NuGet Restore'
-          inputs:
-            restoreSolution: '$(solution)'
+            - task: NuGetCommand@2
+              displayName: 'NuGet Restore'
+              inputs:
+                restoreSolution: '$(solution)'
 
-        - task: VSBuild@1
-          displayName: 'Build solution'
-          inputs:
-            solution: '$(solution)'
-            platform: '$(buildPlatform)'
-            configuration: '$(buildConfiguration)'
+            - task: VSBuild@1
+              displayName: 'Build solution'
+              inputs:
+                solution: '$(solution)'
+                platform: '$(buildPlatform)'
+                configuration: '$(buildConfiguration)'
 
-        - task: VSTest@2
-          displayName: 'Test solution'
-          inputs:
-            platform: '$(buildPlatform)'
-            configuration: '$(buildConfiguration)'
+            - task: VSTest@2
+              displayName: 'Test solution'
+              inputs:
+                platform: '$(buildPlatform)'
+                configuration: '$(buildConfiguration)'
 
-        - task: CopyFiles@2
-          displayName: 'Copy Files to: $(build.artifactstagingdirectory)'
-          inputs:
-            SourceFolder: '$(system.defaultworkingdirectory)'
-            Contents: '**\bin\$(BuildConfiguration)\**\*.nupkg'
-            TargetFolder: '$(build.artifactstagingdirectory)'
-          condition: succeededOrFailed()
+            - task: CopyFiles@2
+              displayName: 'Copy Files to: $(build.artifactstagingdirectory)'
+              inputs:
+                SourceFolder: '$(system.defaultworkingdirectory)'
+                Contents: '**\bin\$(BuildConfiguration)\**\*.nupkg'
+                TargetFolder: '$(build.artifactstagingdirectory)'
+              condition: succeededOrFailed()
 
-        - task: PublishBuildArtifacts@1
-          displayName: 'Publish Artifact: drop'
-          inputs:
-            PathtoPublish: '$(build.artifactstagingdirectory)'
-          condition: succeededOrFailed()
+            - task: PublishBuildArtifacts@1
+              displayName: 'Publish Artifact: drop'
+              inputs:
+                PathtoPublish: '$(build.artifactstagingdirectory)'
+              condition: succeededOrFailed()
     1. `git add .`
     1. `git commit ....`
     1. `git push`
