@@ -30,4 +30,13 @@ Get those all signed-up / established, then you can proceed with next steps.
 1. For this example, we'll create a `Tt1.Hello.sln` with a class library `Tt1.Hello.csproj` and test project `Tt1.Hello.Tests.csproj` with a couple simple tests
 
 ### Initial setup of CI (for Pull Requests)
+1. Log in to Azure DevOps
+1. Go to the `Pipelines->Builds` view
+1. `New pipeline`
+1. `GitHub (YAML)`
+1. Sign in to GitHub and/or `Authorize AzurePipelines`
+1. Select the repo you want to work with (eg. `Tt1.Hello`)
+1. `Approve & Install` the GitHub app  ([optional] for `All repositories`, otherwise just do for this one)
+1. "Pick" your appropriate MS account if prompted
+1. Configure your pipeline:  `Starter pipeline`
 1. 
