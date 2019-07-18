@@ -217,4 +217,4 @@ The goal of this phase is to get the artifact-generating builds for the main bra
 1. Test the tag-triggered pipeline
     1. With git/github, create a new tag `v0.0.0-alpha`
     1. monitor the pipeline
-
+1. 
