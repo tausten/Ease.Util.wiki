@@ -28,6 +28,7 @@ Get those all signed-up / established, then you can proceed with next steps.
 1. [optional] if you're doing this with a fresh set of test accounts, but want to use your main github user / environment to "contribute" to the new repo, then invite your other git user(s) to the repo
 1. Create your initial mainline branches and set desired protections
 1. For this example, we'll create a `Tt1.Hello.sln` with a class library `Tt1.Hello.csproj` and test project `Tt1.Hello.Tests.csproj` with a couple simple tests
+1. PR and merge this baseline back to `develop` branch
 
 ### Initial setup of CI (for Pull Requests)
 1. Log in to Azure DevOps
@@ -120,4 +121,18 @@ steps:
   inputs:
     PathtoPublish: '$(build.artifactstagingdirectory)'
   condition: succeededOrFailed()
-```    
+```
+1. `Save` this
+    * `Commit message`: #1 initial .NET PR build yaml
+    * `Commit directly to...`
+    * `Save`
+1. Update branch with boiler-plate solution files and open new PR:
+    1. `git checkout develop`
+    1. `git pull`
+    1. `git checkout "#1-DevOps-PipelineYaml"`
+    1. `git pull`
+    1. `git merge develop`
+    1. `git push`
+1. Open a new PR for the `#1-DevOps-PipelineYaml` branch into `develop`
+    1. Monitor the build that gets triggered in Azure DevOps
+
