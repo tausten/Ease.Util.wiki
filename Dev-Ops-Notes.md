@@ -47,11 +47,11 @@ Get those all signed-up / established, then you can proceed with next steps.
 1. Monitor the new pipeline's execution in Azure DevOps
 1. Look at the PR on GitHub, review, merge (do not delete the branch - we'll use it again in a moment)
 1. Now we'll rename the pipeline YAML file in Git:
-    1. git pull
-    1. git checkout "#1-DevOps-PipelineYaml"
-    1. cp .\azure-pipelines.yml .\azure-pipelines-pull-requests.yml
-    1. cp .\azure-pipelines.yml .\azure-pipelines-nuget-deploy.yml
-    1. rm .\azure-pipelines.yml
+    1. `git pull`
+    1. `git checkout "#1-DevOps-PipelineYaml"`
+    1. `cp .\azure-pipelines.yml .\azure-pipelines-pull-requests.yml`
+    1. `cp .\azure-pipelines.yml .\azure-pipelines-nuget-deploy.yml`
+    1. `rm .\azure-pipelines.yml`
     1. commit these changes to the branch and push back up to GitHub
 1. Now in Azure DevOPs, we'll rename the PR build pipeline and YAML file:
     1. Navigate to `Pipelines->Builds->(the pipeline default name)` view
@@ -60,8 +60,64 @@ Get those all signed-up / established, then you can proceed with next steps.
     1. `Save`
     1. Click `Edit`
     1. If prompted, `Authorize Azure Pipelines by Microsoft`
+    1. In the branch dropdown, pick `#1-DevOps-PipelineYaml`  (ignore the error, we're about to fix that)
     1. Click the `...` from the YAML file edit mode
     1. `Settings`
     1. Change `YAML file path` to: /azure-pipelines-pull-requests.yml
     1. TAB / click out of the edit field, then click the freshly-enabled `Save` button
     1. `Are you sure you want to leave?`: Leave
+    1. Stay in the edit mode for next steps
+1. Edit the `azure-pipelines-pull-requests.yml` file to match:
+```yaml
+# Pipeline for building and testing a general .NET solution
+# Also gathers nuget package artifacts
+trigger: none
+
+pr:
+- master
+- develop
+
+pool:
+  vmImage: 'windows-latest'
+
+variables:
+  solution: '**/*.sln'
+  buildPlatform: 'Any CPU'
+  buildConfiguration: 'Release'
+
+steps:
+- task: NuGetToolInstaller@1
+  displayName: 'Use NuGet'
+
+- task: NuGetCommand@2
+  displayName: 'NuGet Restore'
+  inputs:
+    restoreSolution: '$(solution)'
+
+- task: VSBuild@1
+  displayName: 'Build solution'
+  inputs:
+    solution: '$(solution)'
+    platform: '$(buildPlatform)'
+    configuration: '$(buildConfiguration)'
+
+- task: VSTest@2
+  displayName: 'Test solution'
+  inputs:
+    platform: '$(buildPlatform)'
+    configuration: '$(buildConfiguration)'
+
+- task: CopyFiles@2
+  displayName: 'Copy Files to: $(build.artifactstagingdirectory)'
+  inputs:
+    SourceFolder: '$(system.defaultworkingdirectory)'
+    Contents: '**\bin\$(BuildConfiguration)\**\*.nupkg'
+    TargetFolder: '$(build.artifactstagingdirectory)'
+  condition: succeededOrFailed()
+
+- task: PublishBuildArtifacts@1
+  displayName: 'Publish Artifact: drop'
+  inputs:
+    PathtoPublish: '$(build.artifactstagingdirectory)'
+  condition: succeededOrFailed()
+```    
