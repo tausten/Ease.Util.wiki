@@ -70,59 +70,44 @@ The goal for this phase is to get basic Pull-Request CI set up so that our pull 
     1. `Are you sure you want to leave?`: Leave
     1. Stay in the edit mode for next steps
 1. Edit the `azure-pipelines-pull-requests.yml` file to match:
-```yaml
-# Pipeline for building and testing a general .NET solution
-# Also gathers nuget package artifacts
-trigger: none
 
-pr:
-- master
-- develop
+        # Pipeline for building and testing a general .NET solution
+        # Intentionally does not generate artifacts.
+        trigger: none
 
-pool:
-  vmImage: 'windows-latest'
+        pr:
+        - master
+        - develop
 
-variables:
-  solution: '**/*.sln'
-  buildPlatform: 'Any CPU'
-  buildConfiguration: 'Release'
+        pool:
+          vmImage: 'windows-latest'
 
-steps:
-- task: NuGetToolInstaller@1
-  displayName: 'Use NuGet'
+        variables:
+          solution: '**/*.sln'
+          buildPlatform: 'Any CPU'
+          buildConfiguration: 'Release'
 
-- task: NuGetCommand@2
-  displayName: 'NuGet Restore'
-  inputs:
-    restoreSolution: '$(solution)'
+        steps:
+        - task: NuGetToolInstaller@1
+          displayName: 'Use NuGet'
 
-- task: VSBuild@1
-  displayName: 'Build solution'
-  inputs:
-    solution: '$(solution)'
-    platform: '$(buildPlatform)'
-    configuration: '$(buildConfiguration)'
+        - task: NuGetCommand@2
+          displayName: 'NuGet Restore'
+          inputs:
+        	restoreSolution: '$(solution)'
 
-- task: VSTest@2
-  displayName: 'Test solution'
-  inputs:
-    platform: '$(buildPlatform)'
-    configuration: '$(buildConfiguration)'
+        - task: VSBuild@1
+          displayName: 'Build solution'
+          inputs:
+        	solution: '$(solution)'
+        	platform: '$(buildPlatform)'
+        	configuration: '$(buildConfiguration)'
 
-- task: CopyFiles@2
-  displayName: 'Copy Files to: $(build.artifactstagingdirectory)'
-  inputs:
-    SourceFolder: '$(system.defaultworkingdirectory)'
-    Contents: '**\bin\$(BuildConfiguration)\**\*.nupkg'
-    TargetFolder: '$(build.artifactstagingdirectory)'
-  condition: succeededOrFailed()
-
-- task: PublishBuildArtifacts@1
-  displayName: 'Publish Artifact: drop'
-  inputs:
-    PathtoPublish: '$(build.artifactstagingdirectory)'
-  condition: succeededOrFailed()
-```
+        - task: VSTest@2
+          displayName: 'Test solution'
+          inputs:
+        	platform: '$(buildPlatform)'
+        	configuration: '$(buildConfiguration)'
 1. `Save` this
     * `Commit message`: #1 initial .NET PR build yaml
     * `Commit directly to...`
@@ -139,5 +124,85 @@ steps:
     1. Review and merge the PR once the CI build succeeds  (go ahead and delete that branch now too)
 
 ### Initial setup of CI (for `develop` and `master` branch builds)
-The goal of this phase is to get the artifact-generating builds for the main branches going. These are the builds that we'd want with nice looking "versions", and the ones that we'll want to be deploying to various environments eventually.
+The goal of this phase is to get the artifact-generating builds for the main branches going. These are the builds that we'd want with nice looking "versions", and the ones that we'll want to be deploying to various environments eventually. The idea is that when a tag is created in git matching "v#.#.#[{potential suffix}]", we want to trigger "official" build with corresponding version tagging, and generate artifacts. Then, we can come up with different flows for creating such tags... including manual publish of releases, or some automated nightly thing, etc etc...
+1. Create the new pipeline
+    1. `Pipelines->Builds` view and then click `+ New`
+    1. `GitHub YAML`
+    1. Select the repo
+    1. `Starter pipeline`
+    1. `Save and run`
+    1. `Commit message`: #1 boilerplate for new main builds pipeline 
+    1. `Create a new branch...`: #1-DevOps-MainBuilds
+    1. `Save and run`
+1. Copy boiler plate YAML file
+    1. `git pull`
+    1. `git checkout "#1-DevOps-MainBuilds"`
+    1. `cp .\azure-pipelines-pull-requests.yml .\azure-pipelines-build-tagged.yml`
+    1. `rm .\azure-pipelines.yml`
+    1. Edit the new `azure-pipelines-build-tagged.yml` file to look like this:
+
+        # Pipeline for building artifacts for tagged versions
+        # Tags that should match:
+        #   1.2.3
+        #   v4.5.6
+        #   v7.8.9-alpha1
+        #
+        # Tags that should not match:
+        #   1.2
+        #   HappyFunThing
+        #
+        trigger:
+          tags:
+            include:
+            - *.*.*
+
+        pool:
+          vmImage: 'windows-latest'
+
+        variables:
+          solution: '**/*.sln'
+          buildPlatform: 'Any CPU'
+          buildConfiguration: 'Release'
+
+        steps:
+        - task: NuGetToolInstaller@1
+          displayName: 'Use NuGet'
+
+        - task: NuGetCommand@2
+          displayName: 'NuGet Restore'
+          inputs:
+            restoreSolution: '$(solution)'
+
+        - task: VSBuild@1
+          displayName: 'Build solution'
+          inputs:
+            solution: '$(solution)'
+            platform: '$(buildPlatform)'
+            configuration: '$(buildConfiguration)'
+
+        - task: VSTest@2
+          displayName: 'Test solution'
+          inputs:
+            platform: '$(buildPlatform)'
+            configuration: '$(buildConfiguration)'
+
+        - task: CopyFiles@2
+          displayName: 'Copy Files to: $(build.artifactstagingdirectory)'
+          inputs:
+            SourceFolder: '$(system.defaultworkingdirectory)'
+            Contents: '**\bin\$(BuildConfiguration)\**\*.nupkg'
+            TargetFolder: '$(build.artifactstagingdirectory)'
+          condition: succeededOrFailed()
+
+        - task: PublishBuildArtifacts@1
+          displayName: 'Publish Artifact: drop'
+          inputs:
+            PathtoPublish: '$(build.artifactstagingdirectory)'
+          condition: succeededOrFailed()
+    1. `git add .`
+    1. `git commit ....`
+    1. `git push`
+1. Test the new pipeline
+    1. create a new tag `v0.0.0-alpha`
+    1. monitor the pipelines
 
