@@ -31,6 +31,7 @@ Get those all signed-up / established, then you can proceed with next steps.
 1. PR and merge this baseline back to `develop` branch
 
 ### Initial setup of CI (for Pull Requests)
+The goal for this phase is to get basic Pull-Request CI set up so that our pull requests will now trigger the builds and be gated by their success / failure.
 1. Log in to Azure DevOps
 1. Go to the `Pipelines->Builds` view
 1. `New pipeline`
@@ -135,4 +136,8 @@ steps:
     1. `git push`
 1. Open a new PR for the `#1-DevOps-PipelineYaml` branch into `develop`
     1. Monitor the build that gets triggered in Azure DevOps
+    1. Review and merge the PR once the CI build succeeds  (go ahead and delete that branch now too)
+
+### Initial setup of CI (for `develop` and `master` branch builds)
+The goal of this phase is to get the artifact-generating builds for the main branches going. These are the builds that we'd want with nice looking "versions", and the ones that we'll want to be deploying to various environments eventually.
 
