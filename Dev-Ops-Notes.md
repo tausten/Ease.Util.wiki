@@ -123,7 +123,7 @@ The goal for this phase is to get basic Pull-Request CI set up so that our pull 
     1. Monitor the build that gets triggered in Azure DevOps
     1. Review and merge the PR once the CI build succeeds  (go ahead and delete that branch now too)
 
-### Initial setup of CI (for `develop` and `master` branch builds)
+### Initial setup of CI (for `develop` and `master` branch version tagged builds)
 The goal of this phase is to get the artifact-generating builds for the main branches going. These are the builds that we'd want with nice looking "versions", and the ones that we'll want to be deploying to various environments eventually. The idea is that when a tag is created in git matching "v#.#.#[{potential suffix}]", we want to trigger "official" build with corresponding version tagging, and generate artifacts. Then, we can come up with different flows for creating such tags... including manual publish of releases, or some automated nightly thing, etc etc...
 1. Create the new pipeline
     1. `Pipelines->Builds` view and then click `+ New`
@@ -154,7 +154,7 @@ The goal of this phase is to get the artifact-generating builds for the main bra
             trigger:
               tags:
                 include:
-                - *.*.*
+                - '*.*.*'
 
             pool:
               vmImage: 'windows-latest'
@@ -202,7 +202,19 @@ The goal of this phase is to get the artifact-generating builds for the main bra
     1. `git add .`
     1. `git commit ....`
     1. `git push`
-1. Test the new pipeline
-    1. create a new tag `v0.0.0-alpha`
-    1. monitor the pipelines
+1. Rename and wire up the new pipeline
+    1. `Pipelines-Builds` and select the newly created pipeline
+    1. Click the `...` and choose `Rename/move`
+    1. `Name`: (the default) Tagged Builds    (eg. `tyler-test1.Tt1.Hello Tagged Builds`)
+    1. Click the `Edit` button
+    1. Select the `#1-DevOps-MainBuilds` branch
+    1. Click the `...` and select `Settings`
+    1. Select the `/azure-pipelines-build-tagged.yml` YAML file path
+    1. `Save`
+    1. `Are you sure...`:  Leave
+    1. Go to the `Pipelines->Builds->this new Tagged Builds` pipeline view to keep an eye on it
+    1. Open PR for the `#1-DevOps-MainBuilds` branch, and review + merge + delete branch
+1. Test the tag-triggered pipeline
+    1. With git/github, create a new tag `v0.0.0-alpha`
+    1. monitor the pipeline
 
