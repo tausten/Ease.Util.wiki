@@ -222,6 +222,10 @@ The goal of this phase is to get the artifact-generating builds for the main bra
 The intent here is to have the triggered builds produce nuget packages versioned based on the tag that triggered the build.
 1. Install [Assembly Info Task](https://marketplace.visualstudio.com/items?itemName=bleddynrichards.Assembly-Info-Task) to your Azure DevOps organization (we'll use this later for version stamping the built assemblies)
 1. Create branch on which to integrate the nuget packaging: `#1-DevOps-NuGetPackaging`
+1. Add the default packaging information to your .csproj file
+    1. eg. in VS, edit the project's properties `Package` page
+    1. Be sure to enable `Generate NuGet package on build`
+    1. some of these values will be overwritten by any properties specified later as part of build task in the YAML
 1. Add a mechanism for setting the `$(majorVersion)`, `$(minorVersion)`, `$(patchVersion)`, and optional `$(suffixVersion)` variables
     1. could optionally hard-code these in the yaml file itself in the `variables` section, and just manually version
     1. alternatively (how we're doing it) programmatically parse from the $(Build.SourceBranchName) using this powershell script 
@@ -291,6 +295,15 @@ The intent here is to have the triggered builds produce nuget packages versioned
         * InsertAttributes: true 
         * VersionNumber & FileVersionNumber - can not include the $(suffixVersion) as it'll generally violate format rules
         * InformationalVersion and PackageVersion - can handle SemVer-compatible $(suffixVersion) component
+1. `Save`, give yourself a commit message and commit to the current branch
+1. Test the tag-triggered build
+    1. `git checkout "#1-DevOps-NuGetPackaging"`
+    1. `git pull`
+    1. `tag -a test0.0.1-alpha.1 -m "testing tag-triggered builds"`
+    1. `git push origin test0.0.1-alpha.1`
+    1. Go to the `Pipeline->Builds->...Tagged Builds` view and watch (refresh page till) build trigger
+    1. Monitor the build
+    1. When done, sanity check that the `Artifacts` contain the nuget package(s) expected including being named with appropriate version (matching either your tag or the hard-coded version params you established), and unzip the package to see that the nuspec has the properties you wanted, and that the assembly dlls' Details page contains appropriate version info.
 
 ### NuGet deployment
 Create release pipeline for publishing nuget packages from the tagged builds to NuGet's integration test site first, and then based on our desired gating criteria, enable publishing of that same build to NuGet's production site.
