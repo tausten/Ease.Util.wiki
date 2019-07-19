@@ -398,3 +398,10 @@ Create release pipeline for publishing nuget packages from the tagged builds to 
         1. `ApiKey`:  (paste the API key you copied from setting up the key in the NuGet integration site)
         1. Click `OK`
     1. Click the `Save` button near upper right of the view to save these changes
+
+### Warts / things I want to improve so far
+This section is sort of a poor-man's todo list of things that I don't love and want to sort out.
+* The Azure Builds build numbers
+    * especially for the tagged builds, I want them to be derived from the tag like the actual build artifacts build numbers will be, so that when we're picking a build to "release" in the release pipeline, it is easy to know which to pick
+* NuGet build / code signing
+    * there is a way to sign the nuget packages before pushing, and configure NuGet.org with the public key of the signing key
