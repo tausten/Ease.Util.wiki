@@ -291,10 +291,10 @@ The intent here is to have the triggered builds produce nuget packages versioned
                 InformationalVersion: '$(majorVersion).$(minorVersion).$(patchVersion)-$(suffixVersion)'
                 PackageVersion: '$(majorVersion).$(minorVersion).$(patchVersion)-$(suffixVersion)'
     1. In particular, Note the following:
-        * FileNames is very finnicky... if you end up accidentally including Test assemblies or the csproj's aren't all same character set, the plug-in currently barfs... so safer to be more explicit/selective
-        * InsertAttributes: true 
-        * VersionNumber & FileVersionNumber - can not include the $(suffixVersion) as it'll generally violate format rules
-        * InformationalVersion and PackageVersion - can handle SemVer-compatible $(suffixVersion) component
+        * `FileNames` is very finnicky... if you end up accidentally including Test assemblies or the csproj's aren't all same character set, the plug-in currently barfs... so safer to be more explicit/selective
+        * `InsertAttributes`: true 
+        * `VersionNumber` and `FileVersionNumber` - can not include the $(suffixVersion) as it'll generally violate format rules
+        * `InformationalVersion` and `PackageVersion` - can handle SemVer-compatible $(suffixVersion) component
 1. `Save`, give yourself a commit message and commit to the current branch
 1. Test the tag-triggered build
     1. `git checkout "#1-DevOps-NuGetPackaging"`
