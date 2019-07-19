@@ -270,7 +270,27 @@ The intent here is to have the triggered builds produce nuget packages versioned
                   displayName: 'Extract version number details'
 1. Make use of the Assembly-Info task and the version variables
     1. Get into edit mode for the YAML file in Azure
-    1. 
+    1. Position yourself just before the `task: NuGetToolInstaller@1` line
+    1. Now add the appropriate "Assembly Info" task from the right pane for your project (in this example, it's the Core & Standard variant)
+    1. Now edit the task so it looks something like this:
+
+            - task: Assembly-Info-NetCore@2
+              inputs:
+                Path: '$(Build.SourcesDirectory)'
+                FileNames: '**/*Hello.csproj'
+                InsertAttributes: true
+                FileEncoding: 'auto'
+                WriteBOM: false
+                GeneratePackageOnBuild: true
+                VersionNumber: '$(majorVersion).$(minorVersion).$(patchVersion)'
+                FileVersionNumber: '$(majorVersion).$(minorVersion).$(patchVersion)'
+                InformationalVersion: '$(majorVersion).$(minorVersion).$(patchVersion)-$(suffixVersion)'
+                PackageVersion: '$(majorVersion).$(minorVersion).$(patchVersion)-$(suffixVersion)'
+    1. In particular, Note the following:
+        * FileNames is very finnicky... if you end up accidentally including Test assemblies or the csproj's aren't all same character set, the plug-in currently barfs... so safer to be more explicit/selective
+        * InsertAttributes: true 
+        * VersionNumber & FileVersionNumber - can not include the $(suffixVersion) as it'll generally violate format rules
+        * InformationalVersion and PackageVersion - can handle SemVer-compatible $(suffixVersion) component
 
 ### NuGet deployment
 Create release pipeline for publishing nuget packages from the tagged builds to NuGet's integration test site first, and then based on our desired gating criteria, enable publishing of that same build to NuGet's production site.
