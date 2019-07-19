@@ -248,6 +248,12 @@ The intent here is to have the triggered builds produce nuget packages versioned
                 $patchVersion = $verMatches[0].Groups["patchVersion"]
                 $suffixVersion = $verMatches[0].Groups["suffixVersion"]
 
+                # Massage the suffix into normalized form so it can be directly appended to the end of the others
+                IF (-Not [string]::IsNullOrWhiteSpace($suffixVersion))
+                {
+                    $suffixVersion = "-$suffixVersion"
+                }
+
                 # Write the variables to the Azure agent environment
                 Write-Host "##vso[task.setvariable variable=$majorVersionOutName]$majorVersion"
                 Write-Host "##vso[task.setvariable variable=$minorVersionOutName]$minorVersion"
@@ -288,8 +294,8 @@ The intent here is to have the triggered builds produce nuget packages versioned
                 GeneratePackageOnBuild: true
                 VersionNumber: '$(majorVersion).$(minorVersion).$(patchVersion)'
                 FileVersionNumber: '$(majorVersion).$(minorVersion).$(patchVersion)'
-                InformationalVersion: '$(majorVersion).$(minorVersion).$(patchVersion)-$(suffixVersion)'
-                PackageVersion: '$(majorVersion).$(minorVersion).$(patchVersion)-$(suffixVersion)'
+                InformationalVersion: '$(majorVersion).$(minorVersion).$(patchVersion)$(suffixVersion)'
+                PackageVersion: '$(majorVersion).$(minorVersion).$(patchVersion)$(suffixVersion)'
     1. In particular, Note the following:
         * `FileNames` is very finnicky... if you end up accidentally including Test assemblies or the csproj's aren't all same character set, the plug-in currently barfs... so safer to be more explicit/selective
         * `InsertAttributes`: true 
