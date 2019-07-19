@@ -307,5 +307,34 @@ The intent here is to have the triggered builds produce nuget packages versioned
 
 ### NuGet deployment
 Create release pipeline for publishing nuget packages from the tagged builds to NuGet's integration test site first, and then based on our desired gating criteria, enable publishing of that same build to NuGet's production site.
-1. TODO
+1. Go to the `Pipelines->Releases` view
+1. Click `New pipeline`
+1. Click on `Empty job` to start with a blank slate  (there doesn't appear to be a NuGet publish template)
+1. Now we'll create the integration environment stage
+    1. `Stage name`:  Integration Env (NuGet.org)
+    1. Click on the `1 job, o task` link in the stage's box
+    1. Click on the Agent job's `+` so we can add a task
+    1. Search for and add the `NuGet` task
+    1. Click on the newly added task under the `Agent job` section so we can configure it
+    1. `Command`: push
+    1. `Path to NugGet package(s)...`:  $(System.DefaultWorkingDirectory)/**/drop/**/*.nupkg;!$(System.DefaultWorkingDirectory)/**/drop/**/*.symbols.nupkg
+        * NOTE: This is _different_ from the default that is pre-popped... 
+    1. Select `External NuGet server...`
+    1. If not already configured yet, we'll create the external NuGet integration server connection
+        1. Click `+ New`
+        1. `Connection Name`: Integration Env (NuGet.org)
+        1. `Feed URL`: https://apiint.nugettest.org/v3/index.json
+        1. We need to go to NuGet's test env to generate the appropriate API key
+            1. Go to https://int.nugettest.org/
+            1. `Sign in` with your MS ID
+            1. Go to the [API Keys](https://int.nugettest.org/account/apikeys) management page
+            1. Click `+ Create`
+            1. `Key Name`: Azure DevOps
+            1. Adjust the other params as needed or just leave default (and enter `*` for the glob pattern)
+            1. Click the `Create` button
+            1. Click the `Copy` link to copy the new API key to clipboard
+            1. Now go back to your Azure DevOps tab where we're in progress on configuring the task
+        1. `ApiKey`:  (paste the API key you copied from setting up the key in the NuGet integration site)
+        1. Click `OK`
+
 
