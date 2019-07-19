@@ -154,7 +154,11 @@ The goal of this phase is to get the artifact-generating builds for the main bra
             trigger:
               tags:
                 include:
-                - '*.*.*'
+                - 'v*.*.*'
+              branches:
+                include:
+                - master
+                - develop
 
             pool:
               vmImage: 'windows-latest'
@@ -215,7 +219,7 @@ The goal of this phase is to get the artifact-generating builds for the main bra
     1. Go to the `Pipelines->Builds->this new Tagged Builds` pipeline view to keep an eye on it
     1. Open PR for the `#1-DevOps-MainBuilds` branch, and review + merge + delete branch
 1. Test the tag-triggered pipeline
-    1. With git/github, create a new tag `v0.0.0-alpha`
+    1. With git/github, create a new tag `v0.0.0-alpha` (on develop after you've merged the latest work to it)
     1. monitor the pipeline
 
 ### NuGet packaging
