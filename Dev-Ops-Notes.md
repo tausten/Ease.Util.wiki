@@ -405,3 +405,4 @@ This section is sort of a poor-man's todo list of things that I don't love and w
     * especially for the tagged builds, I want them to be derived from the tag like the actual build artifacts build numbers will be, so that when we're picking a build to "release" in the release pipeline, it is easy to know which to pick
 * NuGet build / code signing
     * there is a way to sign the nuget packages before pushing, and configure NuGet.org with the public key of the signing key
+* tag strategy that differentiates the develop-branch-based stuff that is "alpha" from the things merged into "master" that constitute official releases we want to eventually go to production NuGet.org
