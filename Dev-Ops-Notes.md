@@ -325,7 +325,7 @@ Create release pipeline for publishing nuget packages from the tagged builds to 
     1. Search for and add the `NuGet` task
     1. Click on the newly added task under the `Agent job` section so we can configure it
     1. `Command`: push
-    1. `Path to NugGet package(s)...`:  $(System.DefaultWorkingDirectory)/**/drop/**/*.nupkg;!$(System.DefaultWorkingDirectory)/**/drop/**/*.symbols.nupkg
+    1. `Path to NugGet package(s)...`:  `$(System.DefaultWorkingDirectory)/**/drop/**/*.nupkg;!$(System.DefaultWorkingDirectory)/**/drop/**/*.symbols.nupkg`
         * NOTE: This is _different_ from the default that is pre-popped... 
     1. Select `External NuGet server...`
     1. If not already configured yet, we'll create the external NuGet integration server connection
