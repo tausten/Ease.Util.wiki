@@ -220,7 +220,12 @@ The goal of this phase is to get the artifact-generating builds for the main bra
 
 ### NuGet packaging
 The intent here is to have the triggered builds produce nuget packages versioned based on the tag that triggered the build.
-1. TODO
+1. Install "https://marketplace.visualstudio.com/items?itemName=bleddynrichards.Assembly-Info-Task" to your Azure DevOps organization (this will provide the `Assembly Info` task that we'll use later)
+1. Create branch on which to integrate the nuget packaging: `#1-DevOps-NuGetPackaging`
+1. Go to `Pipelines->Builds->...Tagged Builds` view
+1. `Edit`
+1. Select the `#1-DevOps-NuGetPackaging` branch
+1. 
 
 ### NuGet deployment
 Create release pipeline for publishing nuget packages from the tagged builds to NuGet's integration test site first, and then based on our desired gating criteria, enable publishing of that same build to NuGet's production site.
