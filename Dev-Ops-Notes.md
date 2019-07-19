@@ -316,10 +316,12 @@ Create release pipeline for publishing nuget packages from the tagged builds to 
 1. Go to the `Pipelines->Releases` view
 1. Click `New pipeline`
 1. Click on `Empty job` to start with a blank slate  (there doesn't appear to be a NuGet publish template)
+1. Click on the pipeline name field near the top and edit it to be `NuGet Publish`
 1. Now we'll create the integration environment stage
     1. `Stage name`:  Integration Env (NuGet.org)
     1. Click on the `1 job, o task` link in the stage's box
     1. Click on the Agent job's `+` so we can add a task
+    1. Search for and add the `NuGet tool installer` task (so that we ensure latest NuGet is present)
     1. Search for and add the `NuGet` task
     1. Click on the newly added task under the `Agent job` section so we can configure it
     1. `Command`: push
@@ -358,6 +360,9 @@ Create release pipeline for publishing nuget packages from the tagged builds to 
         1. From the `Artifacts` section, pick the desired build from the `Tagged Builds`
         1. `Release description`: Testing release flow.
         1. Click `Create`
-    1. Click on the new `Release-1` link in the alert to monitor
-
+    1. Click on the new `Release-???` link in the alert to monitor
+    1. If things aren't working, troubleshoot... 
+    1. Once succeeded, go to the NuGet integration site [Package Management](https://int.nugettest.org/account/Packages) and sanity check that the deployed package is there and looks OK
+1. Create the release environment stage
+    1. Go back to the `Pipelines->Releases`
 
