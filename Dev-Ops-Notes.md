@@ -220,7 +220,7 @@ The goal of this phase is to get the artifact-generating builds for the main bra
 
 ### NuGet packaging
 The intent here is to have the triggered builds produce nuget packages versioned based on the tag that triggered the build.
-1. Install "https://marketplace.visualstudio.com/items?itemName=bleddynrichards.Assembly-Info-Task" to your Azure DevOps organization (this will provide the `Assembly Info` task that we'll use later)
+1. Install [Assembly Info Task](https://marketplace.visualstudio.com/items?itemName=bleddynrichards.Assembly-Info-Task) to your Azure DevOps organization (we'll use this later for version stamping the built assemblies)
 1. Create branch on which to integrate the nuget packaging: `#1-DevOps-NuGetPackaging`
 1. Go to `Pipelines->Builds->...Tagged Builds` view
 1. `Edit`
