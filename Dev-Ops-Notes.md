@@ -336,5 +336,22 @@ Create release pipeline for publishing nuget packages from the tagged builds to 
             1. Now go back to your Azure DevOps tab where we're in progress on configuring the task
         1. `ApiKey`:  (paste the API key you copied from setting up the key in the NuGet integration site)
         1. Click `OK`
+1. Click back to the `Pipeline` view for this release pipeline
+1. Click the `Add an artifact` button within `Artifacts`
+    1. Select `Build`
+    1. `Project`:  your desired project  (in this example, `tt1-hello`)
+    1. `Source (build pipeline)`: pick the `.... Tagged Builds` pipeline
+    1. If desired, change the `Source alias`, though default is OK
+    1. Click `Add`
+1. Click the `Save` link near upper right of the view
+    1. Leave `Folder` at default
+    1. Add a comment if you wish (eg. "Initial NuGet.org integration env stage configuration.")
+    1. Click `OK`
+1. Test the release flow to integration env
+    1. Click `Create release`
+        1. From the `Artifacts` section, pick the desired build from the `Tagged Builds`
+        1. `Release description`: Testing release flow.
+        1. Click `Create`
+    1. Click on the new `Release-1` link in the alert to monitor
 
 
