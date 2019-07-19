@@ -222,10 +222,55 @@ The goal of this phase is to get the artifact-generating builds for the main bra
 The intent here is to have the triggered builds produce nuget packages versioned based on the tag that triggered the build.
 1. Install [Assembly Info Task](https://marketplace.visualstudio.com/items?itemName=bleddynrichards.Assembly-Info-Task) to your Azure DevOps organization (we'll use this later for version stamping the built assemblies)
 1. Create branch on which to integrate the nuget packaging: `#1-DevOps-NuGetPackaging`
-1. Go to `Pipelines->Builds->...Tagged Builds` view
-1. `Edit`
-1. Select the `#1-DevOps-NuGetPackaging` branch
-1. 
+1. Add a mechanism for setting the `$(majorVersion)`, `$(minorVersion)`, `$(patchVersion)`, and optional `$(suffixVersion)` variables
+    1. could optionally hard-code these in the yaml file itself in the `variables` section, and just manually version
+    1. alternatively (how we're doing it) programmatically parse from the $(Build.SourceBranchName) using this powershell script 
+        1. Save in your repo's top level folder and call it `ExtractVersionComponents.ps1`:
+
+                # Use to take passed string and break out the majorVersion, minorVersion, patchVersion, and suffixVersion components
+
+                param(
+                    [string] $dirtyVersionString = $(throw "Please specify a string to parse the version components from."),
+                    [string] $majorVersionOutName = "majorVersion",
+                    [string] $minorVersionOutName = "minorVersion",
+                    [string] $patchVersionOutName = "patchVersion",
+                    [string] $suffixVersionOutName = "suffixVersion"
+                )
+
+                $verMatches = [Regex]::Matches($dirtyVersionString, '0*(?<majorVersion>\d+)\.0*(?<minorVersion>\d+)\.0*(?<patchVersion>\d+)([-\.](?<suffixVersion>[\w\.-]+))?')
+
+                $majorVersion = $verMatches[0].Groups["majorVersion"]
+                $minorVersion = $verMatches[0].Groups["minorVersion"]
+                $patchVersion = $verMatches[0].Groups["patchVersion"]
+                $suffixVersion = $verMatches[0].Groups["suffixVersion"]
+
+                # Write the variables to the Azure agent environment
+                Write-Host "##vso[task.setvariable variable=$majorVersionOutName]$majorVersion"
+                Write-Host "##vso[task.setvariable variable=$minorVersionOutName]$minorVersion"
+                Write-Host "##vso[task.setvariable variable=$patchVersionOutName]$patchVersion"
+                Write-Host "##vso[task.setvariable variable=$suffixVersionOutName]$suffixVersion"
+
+                [pscustomobject]@{
+                    MajorVersion = $majorVersion
+                    MinorVersion = $minorVersion
+                    PatchVersion = $patchVersion
+                    SuffixVersion = $suffixVersion
+                }
+        1. Go to `Pipelines->Builds->...Tagged Builds` view
+        1. `Edit`
+        1. Select the `#1-DevOps-NuGetPackaging` branch
+        1. Add the following as first `task` in the `steps:` section:
+
+                - task: PowerShell@2
+                  inputs:
+                    targetType: filePath
+                    filePath: ./ExtractVersionComponents.ps1
+                    arguments: "$(Build.SourceBranchName)"
+                    pwsh: true
+                  displayName: 'Extract version number details'
+1. Make use of the Assembly-Info task and the version variables
+    1. Get into edit mode for the YAML file in Azure
+    1. 
 
 ### NuGet deployment
 Create release pipeline for publishing nuget packages from the tagged builds to NuGet's integration test site first, and then based on our desired gating criteria, enable publishing of that same build to NuGet's production site.
