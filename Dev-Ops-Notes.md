@@ -154,11 +154,13 @@ The goal of this phase is to get the artifact-generating builds for the main bra
             trigger:
               tags:
                 include:
-                - 'v*.*.*'
+                - v*
+
+            # Work around the default PR trigger on everything... :facepalm:
+            pr:
               branches:
-                include:
-                - master
-                - develop
+                exclude:
+                - '*'
 
             pool:
               vmImage: 'windows-latest'
