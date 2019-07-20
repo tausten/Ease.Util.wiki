@@ -415,20 +415,20 @@ Create release pipeline for publishing nuget packages from the tagged builds to 
 Release tags will follow the form: `v{major}.{minor}.{patch}[-{suffix}]`
 
 [optional] `develop` branch nightly builds:
-    * `v{major}.{minor}.{patch}-nightly.{yyyymmdd}`
-    * not intended for external consumption / deployment to live environments
+* `v{major}.{minor}.{patch}-nightly.{yyyymmdd}`
+* not intended for external consumption / deployment to live environments
 
 `develop` branch releases:
-    * `v{major}.{minor}.{patch}-alpha.{num}`
-    * official pre-releases suitable for deployment at least to external alpha / integration environments
-    * done via GitHub and marked as "pre-release" explicitly
+* `v{major}.{minor}.{patch}-alpha.{num}`
+* official pre-releases suitable for deployment at least to external alpha / integration environments
+* done via GitHub and marked as "pre-release" explicitly
 
 `master` branch releases:
-    * `v{major}.{minor}.{patch}`
-    * official releases suitable for deployment alpha / integration and then on to production environments
-    * done via GitHub and marked as true full release explicitly  (or rather, not marked as a pre-release)
-    * represents the culmination of all the `*-alpha.*` releases for the same major-minor-patch level
-    * no further alphas permitted at that release.. subsequent alphas must work from incremented major-minor-patch
+* `v{major}.{minor}.{patch}`
+* official releases suitable for deployment alpha / integration and then on to production environments
+* done via GitHub and marked as true full release explicitly  (or rather, not marked as a pre-release)
+* represents the culmination of all the `*-alpha.*` releases for the same major-minor-patch level
+* no further alphas permitted at that release.. subsequent alphas must work from incremented major-minor-patch
 
 ### Warts / things I want to improve so far
 This section is sort of a poor-man's todo list of things that I don't love and want to sort out.
