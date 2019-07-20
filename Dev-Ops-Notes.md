@@ -87,7 +87,7 @@ The goal for this phase is to get basic Pull-Request CI set up so that our pull 
           buildPlatform: 'Any CPU'
           buildConfiguration: 'Release'
 
-        # Let's have these named to match the tags
+        # Let's have these named to match the Pull Request IDs
         name: PR_#$(Build.SourceBranchName)$(Rev:.r)
 
         steps:
