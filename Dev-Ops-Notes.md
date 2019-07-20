@@ -87,6 +87,9 @@ The goal for this phase is to get basic Pull-Request CI set up so that our pull 
           buildPlatform: 'Any CPU'
           buildConfiguration: 'Release'
 
+        # Let's have these named to match the tags
+        name: PR_#$(Build.SourceBranchName)$(Rev:.r)
+
         steps:
         - task: NuGetToolInstaller@1
           displayName: 'Use NuGet'
@@ -169,6 +172,9 @@ The goal of this phase is to get the artifact-generating builds for the main bra
               solution: '**/*.sln'
               buildPlatform: 'Any CPU'
               buildConfiguration: 'Release'
+
+            # Let's have these named to match the tags
+            name: $(Build.SourceBranchName)$(Rev:.r)
 
             steps:
             - task: NuGetToolInstaller@1
