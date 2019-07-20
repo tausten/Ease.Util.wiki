@@ -435,5 +435,6 @@ Release tags will follow the form: `v{major}.{minor}.{patch}[-{suffix}]`
 
 ### Warts / things I want to improve so far
 This section is sort of a poor-man's todo list of things that I don't love and want to sort out.
+* CI and NuGet badges on GitHub page 
 * NuGet build / code signing
     * there is a way to sign the nuget packages before pushing, and configure NuGet.org with the public key of the signing key
