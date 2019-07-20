@@ -87,8 +87,8 @@ The goal for this phase is to get basic Pull-Request CI set up so that our pull 
           buildPlatform: 'Any CPU'
           buildConfiguration: 'Release'
 
-        # Let's have these named to match the Pull Request IDs
-        name: PR_#$(Build.SourceBranchName)$(Rev:.r)
+        # Let's have these named to match the Pull Request Numbers
+        name: PR_#$(System.PullRequest.PullRequestNumber)$(Rev:.r)
 
         steps:
         - task: NuGetToolInstaller@1
