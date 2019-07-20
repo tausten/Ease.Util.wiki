@@ -415,16 +415,16 @@ Create release pipeline for publishing nuget packages from the tagged builds to 
 Release tags will follow the form: `v{major}.{minor}.{patch}[-{suffix}]`
 
 [optional] `develop` branch nightly builds:
-* `v{major}.{minor}.{patch}-nightly.{yyyymmdd}`
+* `v{major}.{minor}.{patch}-nightly.{yyyymmdd}` eg. v1.2.3-nightly.20190131
 * not intended for external consumption / deployment to live environments
 
 `develop` branch releases:
-* `v{major}.{minor}.{patch}-alpha.{num}`
+* `v{major}.{minor}.{patch}-alpha.{num}` eg. v1.2.3-alpha.5
 * official pre-releases suitable for deployment at least to external alpha / integration environments
 * done via GitHub and marked as "pre-release" explicitly
 
 `master` branch releases:
-* `v{major}.{minor}.{patch}`
+* `v{major}.{minor}.{patch}` eg. v1.2.3
 * official releases suitable for deployment alpha / integration and then on to production environments
 * done via GitHub and marked as true full release explicitly  (or rather, not marked as a pre-release)
 * represents the culmination of all the `*-alpha.*` releases for the same major-minor-patch level
