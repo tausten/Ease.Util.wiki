@@ -411,13 +411,27 @@ Create release pipeline for publishing nuget packages from the tagged builds to 
         1. Click `OK`
     1. Click the `Save` button near upper right of the view to save these changes
 
+### Release tagging strategy
+Release tags will follow the form: `v{major}.{minor}.{patch}[-{suffix}]`
+
+[optional] `develop` branch nightly builds:
+    * `v{major}.{minor}.{patch}-nightly.{yyyymmdd}`
+    * not intended for external consumption / deployment to live environments
+
+`develop` branch releases:
+    * `v{major}.{minor}.{patch}-alpha.{num}`
+    * official pre-releases suitable for deployment at least to external alpha / integration environments
+    * done via GitHub and marked as "pre-release" explicitly
+
+`master` branch releases:
+    * `v{major}.{minor}.{patch}`
+    * official releases suitable for deployment alpha / integration and then on to production environments
+    * done via GitHub and marked as true full release explicitly  (or rather, not marked as a pre-release)
+    * represents the culmination of all the `*-alpha.*` releases for the same major-minor-patch level
+    * no further alphas permitted at that release.. subsequent alphas must work from incremented major-minor-patch
+
 ### Warts / things I want to improve so far
 This section is sort of a poor-man's todo list of things that I don't love and want to sort out.
-* The Azure Builds build numbers
-    * especially for the tagged builds, I want them to be derived from the tag like the actual build artifacts build numbers will be, so that when we're picking a build to "release" in the release pipeline, it is easy to know which to pick
-* Build triggers
-    * the Pull Request and Tagged Builds triggers appear to overlap in some cases
-    * tighten these up so that they don't double-up on builds
 * NuGet build / code signing
     * there is a way to sign the nuget packages before pushing, and configure NuGet.org with the public key of the signing key
 * tag strategy that differentiates the develop-branch-based stuff that is "alpha" from the things merged into "master" that constitute official releases we want to eventually go to production NuGet.org
