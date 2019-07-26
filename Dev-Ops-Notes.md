@@ -433,6 +433,22 @@ Release tags will follow the form: `v{major}.{minor}.{patch}[-{suffix}]`
 * represents the culmination of all the `*-alpha.*` releases for the same major-minor-patch level
 * no further alphas permitted at that release.. subsequent alphas must work from incremented major-minor-patch
 
+### DocFx Integration
+It looks like [DocFx]() is all the rage for project documentation generation. It generates a static website from a set of markdown / text files and optionally from your sourcecode metadata and code comments. It's one of the underlying technologies used for generating and maintaining the https://docs.microsoft.com/en-us/dotnet/csharp/ and other similar pages.
+1. For dev machine and docfx "project" bootstrapping, we'll install docfx on the dev machine via chocolatey (or one of the other install options for DocFx)
+1. In powershell, go to your top-level folder (into which we'll create the root docfx project folder)
+1. `docfx init`
+    * `Does the website contain API documentation from source code?`: Yes
+    * `Where to save the generated documentation?`: leave the default of `_site` by just pressing `ENTER`
+    * `What are the locations of your source code files?`: Tt1.Hello/**.csproj   (i.e. be specific with the project folder here otherwise your test projects' classes and/or other unwanted projects' info will also show up in the docs)
+    * `What are the locations of your markdown files overwriting triple slash comments?`: leave the default of `apidoc/**.md` by just pressing `ENTER`
+    * `What are the locations of your conceptual files?`: leave the default by just pressing `ENTER`
+    * `What are the locations of your resource files?`: leave the default of `images/**` by just pressing `ENTER` 
+    * `Do you want to specify external API references?`: leave the default by just pressing `ENTER`
+    * `What documentation templates do you want to use?`: leave the default by just pressing `ENTER` 
+1. Modify the `docfx.json` file
+    * Add `"cwd": "../",` just above the `"files"` property in the `"src":` object
+
 ### Warts / things I want to improve so far
 This section is sort of a poor-man's todo list of things that I don't love and want to sort out.
 * CI and NuGet badges on GitHub page  -  this is a great generator:  https://shields.io/
