@@ -467,10 +467,9 @@ It looks like [DocFx]() is all the rage for project documentation generation. It
     * F5 spam this URL: https://{user|org}.github.io/{repo}/ (eg. https://tyler-test1.github.io/Tt1.Hello/ )
     * NOTE: It took about 10-15 minutes for the first time for the page to show up after initial commits
     * I also did some "thrashing" while I was getting 404-not found... including things like switching to `master` and then back to `gh-pages` in the settings, etc...
-1. Get DocFx building as an artifact for the "release" builds (not the "alpha" builds)
+1. Get DocFx building as an artifact
     1. Add the following marketplace add-ons to your Azure project/org
         * https://marketplace.visualstudio.com/items?itemName=chrismason.vsts-docfxtasks
-        * https://marketplace.visualstudio.com/items?itemName=AccidentalFish.githubpages-publish
     1. Add the DocFx steps tagged builds config to build and copy `_site` to the artifact staging
 
             # DocFx building
@@ -485,9 +484,15 @@ It looks like [DocFx]() is all the rage for project documentation generation. It
                 Contents: '**\docfx_project\_site\**'
                 TargetFolder: '$(build.artifactstagingdirectory)'
               condition: succeededOrFailed()
+1. Get the DocFx artifacts deployed for release tagged builds (not alpha / nightly)
+    1. Add the following marketplace add-ons to your Azure project/org
+        * https://marketplace.visualstudio.com/items?itemName=AccidentalFish.githubpages-publish
+    1. Follow the instructions around creating personal access token (for the plug-in to use for doing git operations)
+        * https://help.github.com/en/articles/creating-a-personal-access-token-for-the-command-line
+    1. Add the step to the Release stage, configuring the params (they're pretty self-explanatory)
+        * Watch out for the Documentation source though... that needs changing from the default
+1. Update the README.md to refer to the new documentation site (rather than aiming folks at the wiki)
 
-    1. 
-    1. 
 
 ### Warts / things I want to improve so far
 This section is sort of a poor-man's todo list of things that I don't love and want to sort out.
