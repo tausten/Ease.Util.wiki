@@ -471,7 +471,21 @@ It looks like [DocFx]() is all the rage for project documentation generation. It
     1. Add the following marketplace add-ons to your Azure project/org
         * https://marketplace.visualstudio.com/items?itemName=chrismason.vsts-docfxtasks
         * https://marketplace.visualstudio.com/items?itemName=AccidentalFish.githubpages-publish
-    1. 
+    1. Add the DocFx steps tagged builds config to build and copy `_site` to the artifact staging
+
+            # DocFx building
+            - task: DocFxTask@0
+              inputs:
+                solution: 'docfx_project/docfx.json'
+
+            - task: CopyFiles@2
+              displayName: 'Copy DocFx output to: $(build.artifactstagingdirectory)'
+              inputs:
+                SourceFolder: '$(system.defaultworkingdirectory)'
+                Contents: '**\docfx_project\_site\**'
+                TargetFolder: '$(build.artifactstagingdirectory)'
+              condition: succeededOrFailed()
+
     1. 
     1. 
 
