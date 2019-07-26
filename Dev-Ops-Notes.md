@@ -447,7 +447,20 @@ It looks like [DocFx]() is all the rage for project documentation generation. It
     * `Do you want to specify external API references?`: leave the default by just pressing `ENTER`
     * `What documentation templates do you want to use?`: leave the default by just pressing `ENTER` 
 1. Modify the `docfx.json` file
-    * Add `"cwd": "../",` just above the `"files"` property in the `"src":` object
+    1. Add `"cwd": "../",` just above the `"src"."files"` property:` object
+    1. Add more patterns to the `"src"."files"` as needed
+    * NOTE: The negation (`"!"`) support doesn't behave like you might think... it basically says "consider everything except".. so you can end up having DocFx scanning everything under the sun by trying to use it.
+1. Add more concept articles and/or update the `intro.md` article
+    * don't forget to add references to your new articles in the `articles/toc.yml` file
+1. Add some `///`-based code comment documentation to your main assembly's classes
+1. Test that the generation is working
+    1. from powershell prompt in your solution's directory:
+        * `docfx.exe .\docfx_project\docfx.json`
+        * `docfx ".\docfx_project\docfx.json" --serve`
+    1. open http://localhost:8080 in a browser and explore the initial state
+        * make sure you can see your new article(s)
+        * make sure your code comment docs show up in the `Api Documentation` section
+
 
 ### Warts / things I want to improve so far
 This section is sort of a poor-man's todo list of things that I don't love and want to sort out.
