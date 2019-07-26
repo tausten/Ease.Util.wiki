@@ -460,10 +460,24 @@ It looks like [DocFx]() is all the rage for project documentation generation. It
     1. open http://localhost:8080 in a browser and explore the initial state
         * make sure you can see your new article(s)
         * make sure your code comment docs show up in the `Api Documentation` section
-
+1. Set up the `github-pages` orphan branch
+    * Follow https://www.gep13.co.uk/blog/how-to-create-gh-pages-branch
+    * Use actual HTML content in the file rather than just "Hello World" though..
+    * Protect the `gh-pages` branch so it can't be accidentally deleted
+    * F5 spam this URL: https://{user|org}.github.io/{repo}/ (eg. https://tyler-test1.github.io/Tt1.Hello/ )
+    * NOTE: It took about 10-15 minutes for the first time for the page to show up after initial commits
+    * I also did some "thrashing" while I was getting 404-not found... including things like switching to `master` and then back to `gh-pages` in the settings, etc...
+1. Get DocFx building as an artifact for the "release" builds (not the "alpha" builds)
+    1. Add the following marketplace add-ons to your Azure project/org
+        * https://marketplace.visualstudio.com/items?itemName=chrismason.vsts-docfxtasks
+        * https://marketplace.visualstudio.com/items?itemName=AccidentalFish.githubpages-publish
+    1. 
+    1. 
+    1. 
 
 ### Warts / things I want to improve so far
 This section is sort of a poor-man's todo list of things that I don't love and want to sort out.
 * CI and NuGet badges on GitHub page  -  this is a great generator:  https://shields.io/
 * NuGet build / code signing
     * there is a way to sign the nuget packages before pushing, and configure NuGet.org with the public key of the signing key
+* Have a look at [GitVersion](https://marketplace.visualstudio.com/items?itemName=gittools.gitversion) marketplace app... it may take care of the things the `ExtractVersionComponents.ps1` powershell script is doing.
