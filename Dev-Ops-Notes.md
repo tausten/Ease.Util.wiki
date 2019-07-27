@@ -489,6 +489,7 @@ It looks like [DocFx]() is all the rage for project documentation generation. It
         * https://marketplace.visualstudio.com/items?itemName=AccidentalFish.githubpages-publish
     1. Follow the instructions around creating personal access token (for the plug-in to use for doing git operations)
         * https://help.github.com/en/articles/creating-a-personal-access-token-for-the-command-line
+        * Read [this](https://medium.com/@johnclarke_82232/handling-secrets-in-azure-devops-deployment-pipelines-and-k8s-69933e80f26d) for help on managing secret config values  (different than keystore stuff, but good for other secrets like API access tokens, etc...)
     1. Add the step to the Release stage, configuring the params (they're pretty self-explanatory)
         * Watch out for the Documentation source though... that needs changing from the default
 1. Update the README.md to refer to the new documentation site (rather than aiming folks at the wiki)
