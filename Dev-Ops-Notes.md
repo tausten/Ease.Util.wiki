@@ -490,10 +490,12 @@ It looks like [DocFx]() is all the rage for project documentation generation. It
     1. Follow the instructions around creating personal access token (for the plug-in to use for doing git operations)
         * https://help.github.com/en/articles/creating-a-personal-access-token-for-the-command-line
         * Read [this](https://medium.com/@johnclarke_82232/handling-secrets-in-azure-devops-deployment-pipelines-and-k8s-69933e80f26d) for help on managing secret config values  (different than keystore stuff, but good for other secrets like API access tokens, etc...)
-    1. Add the step to the Release stage, configuring the params (they're pretty self-explanatory)
+    1. Add the step to be triggered after the Release stage, configuring the params (they're pretty self-explanatory)
         * Watch out for the Documentation source though... that needs changing from the default
+        * NOTE: we make this a new stage with a single task and have that triggered from successful Release stage, so that we can re-deploy the docs without having to re-deploy to nuget if needed
 1. Update the README.md to refer to the new documentation site (rather than aiming folks at the wiki)
-
+1. Consider using an extension like this one for editing markdown within VS
+    * https://marketplace.visualstudio.com/items?itemName=MadsKristensen.MarkdownEditor
 
 ### Warts / things I want to improve so far
 This section is sort of a poor-man's todo list of things that I don't love and want to sort out.
