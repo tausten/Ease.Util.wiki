@@ -142,22 +142,15 @@ The goal of this phase is to get the artifact-generating builds for the main bra
     1. `git checkout "#1-DevOps-MainBuilds"`
     1. `cp .\azure-pipelines-pull-requests.yml .\azure-pipelines-build-tagged.yml`
     1. `rm .\azure-pipelines.yml`
-    1. Edit the new `azure-pipelines-build-tagged.yml` file to look like this:
+    1. Edit the new `azure-pipelines-build-semver.yml` file to look like this:
 
-            # Pipeline for building artifacts for tagged versions
-            # Tags that should match:
-            #   1.2.3
-            #   v4.5.6
-            #   v7.8.9-alpha1
-            #
-            # Tags that should not match:
-            #   1.2
-            #   HappyFunThing
-            #
+            # Pipeline for building versioned artifacts
             trigger:
-              tags:
+              batch: true
+              branches:
                 include:
-                - v*
+                - master
+                - develop
 
             # Work around the default PR trigger on everything... :facepalm:
             pr:
@@ -172,9 +165,6 @@ The goal of this phase is to get the artifact-generating builds for the main bra
               solution: '**/*.sln'
               buildPlatform: 'Any CPU'
               buildConfiguration: 'Release'
-
-            # Let's have these named to match the tags
-            name: $(Build.SourceBranchName)$(Rev:.r)
 
             steps:
             - task: NuGetToolInstaller@1
@@ -238,58 +228,7 @@ The intent here is to have the triggered builds produce nuget packages versioned
     1. eg. in VS, edit the project's properties `Package` page
     1. Be sure to enable `Generate NuGet package on build`
     1. some of these values will be overwritten by any properties specified later as part of build task in the YAML
-1. Add a mechanism for setting the `$(majorVersion)`, `$(minorVersion)`, `$(patchVersion)`, and optional `$(suffixVersion)` variables
-    1. could optionally hard-code these in the yaml file itself in the `variables` section, and just manually version
-    1. alternatively (how we're doing it) programmatically parse from the $(Build.SourceBranchName) using this powershell script 
-        1. Save in your repo's top level folder and call it `ExtractVersionComponents.ps1`:
-
-                # Use to take passed string and break out the majorVersion, minorVersion, patchVersion, and suffixVersion components
-
-                param(
-                    [string] $dirtyVersionString = $(throw "Please specify a string to parse the version components from."),
-                    [string] $majorVersionOutName = "majorVersion",
-                    [string] $minorVersionOutName = "minorVersion",
-                    [string] $patchVersionOutName = "patchVersion",
-                    [string] $suffixVersionOutName = "suffixVersion"
-                )
-
-                $verMatches = [Regex]::Matches($dirtyVersionString, '0*(?<majorVersion>\d+)\.0*(?<minorVersion>\d+)\.0*(?<patchVersion>\d+)([-\.](?<suffixVersion>[\w\.-]+))?')
-
-                $majorVersion = $verMatches[0].Groups["majorVersion"]
-                $minorVersion = $verMatches[0].Groups["minorVersion"]
-                $patchVersion = $verMatches[0].Groups["patchVersion"]
-                $suffixVersion = $verMatches[0].Groups["suffixVersion"]
-
-                # Massage the suffix into normalized form so it can be directly appended to the end of the others
-                IF (-Not [string]::IsNullOrWhiteSpace($suffixVersion))
-                {
-                    $suffixVersion = "-$suffixVersion"
-                }
-
-                # Write the variables to the Azure agent environment
-                Write-Host "##vso[task.setvariable variable=$majorVersionOutName]$majorVersion"
-                Write-Host "##vso[task.setvariable variable=$minorVersionOutName]$minorVersion"
-                Write-Host "##vso[task.setvariable variable=$patchVersionOutName]$patchVersion"
-                Write-Host "##vso[task.setvariable variable=$suffixVersionOutName]$suffixVersion"
-
-                [pscustomobject]@{
-                    MajorVersion = $majorVersion
-                    MinorVersion = $minorVersion
-                    PatchVersion = $patchVersion
-                    SuffixVersion = $suffixVersion
-                }
-        1. Go to `Pipelines->Builds->...Tagged Builds` view
-        1. `Edit`
-        1. Select the `#1-DevOps-NuGetPackaging` branch
-        1. Add the following as first `task` in the `steps:` section:
-
-                - task: PowerShell@2
-                  inputs:
-                    targetType: filePath
-                    filePath: ./ExtractVersionComponents.ps1
-                    arguments: "$(Build.SourceBranchName)"
-                    pwsh: true
-                  displayName: 'Extract version number details'
+1. Add a mechanism for versioning..   (i.e. use the [GitVersion]() task.. see below for the versioning strategy)
 1. Make use of the Assembly-Info task and the version variables
     1. Get into edit mode for the YAML file in Azure
     1. Position yourself just before the `task: NuGetToolInstaller@1` line
@@ -304,17 +243,15 @@ The intent here is to have the triggered builds produce nuget packages versioned
                 FileEncoding: 'auto'
                 WriteBOM: false
                 GeneratePackageOnBuild: true
-                VersionNumber: '$(majorVersion).$(minorVersion).$(patchVersion)'
-                FileVersionNumber: '$(majorVersion).$(minorVersion).$(patchVersion)'
-                InformationalVersion: '$(majorVersion).$(minorVersion).$(patchVersion)$(suffixVersion)'
-                PackageVersion: '$(majorVersion).$(minorVersion).$(patchVersion)$(suffixVersion)'
+                VersionNumber: '$(GitVersion.AssemblySemVer)'
+                FileVersionNumber: '$(GitVersion.AssemblySemFileVer)'
+                InformationalVersion: '$(GitVersion.InformationalVersion)'
+                PackageVersion: '$(GitVersion.FullSemVer)'
     1. In particular, Note the following:
         * `FileNames` is very finnicky... if you end up accidentally including Test assemblies or the csproj's aren't all same character set, the plug-in currently barfs... so safer to be more explicit/selective
         * `InsertAttributes`: true 
-        * `VersionNumber` and `FileVersionNumber` - can not include the $(suffixVersion) as it'll generally violate format rules
-        * `InformationalVersion` and `PackageVersion` - can handle SemVer-compatible $(suffixVersion) component
 1. `Save`, give yourself a commit message and commit to the current branch
-1. Test the tag-triggered build
+1. Test the SemVer build
     1. `git checkout "#1-DevOps-NuGetPackaging"`
     1. `git pull`
     1. `tag -a test0.0.1-alpha.1 -m "testing tag-triggered builds"`
@@ -412,26 +349,34 @@ Create release pipeline for publishing nuget packages from the tagged builds to 
     1. Click the `Save` button near upper right of the view to save these changes
 
 ### Release tagging strategy
-Release tags will follow the form: `v{major}.{minor}.{patch}[-{suffix}]`
-
-[optional] `develop` branch nightly builds:
-* `v{major}.{minor}.{patch}-nightly.{yyyymmdd}`
-* eg. `v1.2.3-nightly.20190131`
-* not intended for external consumption / deployment to live environments
-
-`develop` branch releases:
-* `v{major}.{minor}.{patch}-alpha.{num}`
-* eg. `v1.2.3-alpha.5`
-* official pre-releases suitable for deployment at least to external alpha / integration environments
-* done via GitHub and marked as "pre-release" explicitly
-
-`master` branch releases:
-* `v{major}.{minor}.{patch}`
-* eg. `v1.2.3`
-* official releases suitable for deployment alpha / integration and then on to production environments
-* done via GitHub and marked as true full release explicitly  (or rather, not marked as a pre-release)
-* represents the culmination of all the `*-alpha.*` releases for the same major-minor-patch level
-* no further alphas permitted at that release.. subsequent alphas must work from incremented major-minor-patch
+We'll use the [GitVersion](https://marketplace.visualstudio.com/items?itemName=gittools.gitversion) Marketplace app. It manages _SemVer_ nicely and pseudo-automatically for you based on the git history, tags, branching, etc..  in a manner compatible with common workflows such as GitFlow (including the simplified variant I've been using), and the continuous-delivery-compatible GitHubFlow.
+1. If not done already, install the [GitVersion](https://marketplace.visualstudio.com/items?itemName=gittools.gitversion) app to your devops organization
+1. Modify the `Tagged Builds` pipeline to use this instead of the cobbled-together things worked out earlier
+    1. Change the trigger to work off of `master` and `develop` branches (and not tags):
+            trigger:
+              batch: true
+              branches:
+                include:
+                - master
+                - develop
+    1. DO keep the `pr:` exclusion though... because we want to avoid double-ups
+    1. Remove the `name:` line  (GitVersion takes care of naming the builds for us!)
+    1. Instead of the `./ExtractVersionComponents.ps1` task, use this:
+            - task: GitVersion@5
+              inputs:
+                runtime: 'core'
+    1. Modify the `Assembly-Info-NetCore@2` task so the version-related properties become:
+            VersionNumber: '$(GitVersion.AssemblySemVer)'
+            FileVersionNumber: '$(GitVersion.AssemblySemFileVer)'
+            InformationalVersion: '$(GitVersion.InformationalVersion)'
+            PackageVersion: '$(GitVersion.FullSemVer)'
+1. When happy with something on `develop` branch enough that you want to push to nuget
+    1. publish the release as normal, but use the latest SemVer from the latest build on `develop` (i.e. it'll include the `-alpha.{someNum}`)...  go ahead and continue to use the `v` prefix for the tags..
+    1. go ahead and deploy the build as normal
+1. When happy with something on `master` branch enough that you want to push to nuget
+    1. publish the release as normal, but use the latest SemVer from the latest build on `master` (without the `+{someNum}` suffix..  i.e. it'll be a `{major}.{minor}.{patch}` number
+    1. go ahead and deploy the build as normal
+1. any subsequent commits off of the `develop` (and feature branch) hierarchies will rightly bump the `minorVersion` from what was tagged on `master`!  :-)
 
 ### DocFx Integration
 It looks like [DocFx]() is all the rage for project documentation generation. It generates a static website from a set of markdown / text files and optionally from your sourcecode metadata and code comments. It's one of the underlying technologies used for generating and maintaining the https://docs.microsoft.com/en-us/dotnet/csharp/ and other similar pages.
@@ -502,5 +447,4 @@ This section is sort of a poor-man's todo list of things that I don't love and w
 * CI and NuGet badges on GitHub page  -  this is a great generator:  https://shields.io/
 * NuGet build / code signing
     * there is a way to sign the nuget packages before pushing, and configure NuGet.org with the public key of the signing key
-* Have a look at [GitVersion](https://marketplace.visualstudio.com/items?itemName=gittools.gitversion) marketplace app... it may take care of the things the `ExtractVersionComponents.ps1` powershell script is doing.
 * Sort out some way to automatically generate release notes from commit messages? to include as part of the DocFx output... or, at least be able to generate for manual inclusion as part of CHANGELOG.md
