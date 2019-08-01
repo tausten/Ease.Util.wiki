@@ -229,6 +229,10 @@ The intent here is to have the triggered builds produce nuget packages versioned
     1. Be sure to enable `Generate NuGet package on build`
     1. some of these values will be overwritten by any properties specified later as part of build task in the YAML
 1. Add a mechanism for versioning..   (i.e. use the [GitVersion]() task.. see below for the versioning strategy)
+
+        - task: GitVersion@5
+          inputs:
+            runtime: 'core'
 1. Make use of the Assembly-Info task and the version variables
     1. Get into edit mode for the YAML file in Azure
     1. Position yourself just before the `task: NuGetToolInstaller@1` line
@@ -353,6 +357,7 @@ We'll use the [GitVersion](https://marketplace.visualstudio.com/items?itemName=g
 1. If not done already, install the [GitVersion](https://marketplace.visualstudio.com/items?itemName=gittools.gitversion) app to your devops organization
 1. Modify the `Tagged Builds` pipeline to use this instead of the cobbled-together things worked out earlier
     1. Change the trigger to work off of `master` and `develop` branches (and not tags):
+
             trigger:
               batch: true
               branches:
@@ -362,10 +367,12 @@ We'll use the [GitVersion](https://marketplace.visualstudio.com/items?itemName=g
     1. DO keep the `pr:` exclusion though... because we want to avoid double-ups
     1. Remove the `name:` line  (GitVersion takes care of naming the builds for us!)
     1. Instead of the `./ExtractVersionComponents.ps1` task, use this:
+
             - task: GitVersion@5
               inputs:
                 runtime: 'core'
-    1. Modify the `Assembly-Info-NetCore@2` task so the version-related properties become:
+    1. Ensure the `Assembly-Info-NetCore@2` task's version-related properties are something like:
+
             VersionNumber: '$(GitVersion.AssemblySemVer)'
             FileVersionNumber: '$(GitVersion.AssemblySemFileVer)'
             InformationalVersion: '$(GitVersion.InformationalVersion)'
