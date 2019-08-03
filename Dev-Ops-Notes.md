@@ -459,3 +459,4 @@ This section is sort of a poor-man's todo list of things that I don't love and w
 * NuGet build / code signing
     * there is a way to sign the nuget packages before pushing, and configure NuGet.org with the public key of the signing key
 * Sort out some way to automatically generate release notes from commit messages? to include as part of the DocFx output... or, at least be able to generate for manual inclusion as part of CHANGELOG.md
+* Figure out how to YAML-ify the release pipelines too
