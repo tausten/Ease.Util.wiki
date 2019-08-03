@@ -270,6 +270,10 @@ Create release pipeline for publishing nuget packages from the tagged builds to 
 1. Click `New pipeline`
 1. Click on `Empty job` to start with a blank slate  (there doesn't appear to be a NuGet publish template)
 1. Click on the pipeline name field near the top and edit it to be `NuGet Publish`
+1. Set the release naming to match the build
+    1. Edit -> Options
+    1. Release Name:  `Release $(Build.BuildNumber)`
+    1. Save
 1. Now we'll create the integration environment stage
     1. `Stage name`:  Integration Env (NuGet.org)
     1. Click on the `1 job, o task` link in the stage's box
